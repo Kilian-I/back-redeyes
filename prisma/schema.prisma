@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Pastry {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String
+  price       Float
+  stock       Int
+  imageUrl    String?
+  isActive    Boolean     @default(true) 
+  orderLines  OrderLine[]
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  stripeSessionId String      @unique
+  customerEmail   String?
+  totalAmount     Float
+  deliveryName    String?
+  streetNumber    String?
+  streetName      String?
+  postalCode      String?
+  city            String?
+  createdAt       DateTime    @default(now())
+  isCompleted     Boolean     @default(false)
+  lines           OrderLine[]
+}
+
+model ShopConfig {
+  id            Int    @id @default(1)
+  distanceMaxKm Float  @default(15.0)
+  boutiqueLat   Float  @default(48.8566)
+  boutiqueLon   Float  @default(2.3522)
+  boutiqueAddress String @default("Reims, France")
+}
+
+model OrderLine {
+  id        Int    @id @default(autoincrement())
+  quantity  Int
+  price     Float  
+  orderId   Int
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  pastryId  Int
+  pastry    Pastry @relation(fields: [pastryId], references: [id])
+}
+
+model Admin {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String 
+}
